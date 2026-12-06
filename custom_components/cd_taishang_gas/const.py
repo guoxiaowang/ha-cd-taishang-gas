@@ -19,7 +19,7 @@ DEFAULT_MOBILE = ""
 DEFAULT_PASSWORD = ""
 DEFAULT_CONS_NO = ""
 DEFAULT_DOMAIN_ID = 2124
-DEFAULT_SCAN_INTERVAL = 2  # 小时
+DEFAULT_SCAN_INTERVAL = 24  # 小时：token 约 30 分钟过期，每次刷新都要登录，24h 一次可降低风控概率
 
 API_BASE = "http://wx.xycdts.qjcode.com/app_api"
 AES_KEY = b"Qj03@22&X*y#!1wT"

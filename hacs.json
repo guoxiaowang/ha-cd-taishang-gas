@@ -1,0 +1,7 @@
+{
+  "name": "成都台商燃气",
+  "content_in_root": false,
+  "domains": ["cd_taishang_gas"],
+  "render_readme": true,
+  "zip_release": false
+}

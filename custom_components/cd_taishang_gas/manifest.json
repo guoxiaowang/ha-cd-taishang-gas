@@ -1,0 +1,13 @@
+{
+  "domain": "cd_taishang_gas",
+  "name": "成都台商燃气",
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "http://wx.xycdts.qjcode.com/",
+  "integration_type": "hub",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "http://wx.xycdts.qjcode.com/",
+  "requirements": ["cryptography>=41"],
+  "version": "1.0.0"
+}

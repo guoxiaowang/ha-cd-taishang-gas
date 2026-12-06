@@ -1,0 +1,54 @@
+"""数据协调器。"""
+
+from __future__ import annotations
+
+import logging
+from datetime import timedelta
+from typing import Any
+
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+
+from .api import ApiError, AuthFailed, TaishangGasApi
+from .const import (
+    CONF_CONS_NO,
+    CONF_DOMAIN_ID,
+    CONF_MOBILE,
+    CONF_PASSWORD,
+    CONF_SCAN_INTERVAL,
+    DEFAULT_CONS_NO,
+    DEFAULT_DOMAIN_ID,
+    DEFAULT_MOBILE,
+    DEFAULT_PASSWORD,
+    DEFAULT_SCAN_INTERVAL,
+    DOMAIN,
+)
+
+_LOGGER = logging.getLogger(__name__)
+
+
+class TaishangGasCoordinator(DataUpdateCoordinator[dict[str, Any]]):
+    """定时拉取燃气账户数据。"""
+
+    def __init__(self, hass: HomeAssistant, config: dict[str, Any]) -> None:
+        self.api = TaishangGasApi(
+            async_get_clientsession(hass),
+            config.get(CONF_MOBILE, DEFAULT_MOBILE),
+            config.get(CONF_PASSWORD, DEFAULT_PASSWORD),
+            config.get(CONF_CONS_NO, DEFAULT_CONS_NO),
+            config.get(CONF_DOMAIN_ID, DEFAULT_DOMAIN_ID),
+        )
+        hours = int(config.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL))
+        super().__init__(
+            hass,
+            _LOGGER,
+            name=DOMAIN,
+            update_interval=timedelta(hours=hours),
+        )
+
+    async def _async_update_data(self) -> dict[str, Any]:
+        try:
+            return await self.api.async_fetch()
+        except (ApiError, AuthFailed) as err:
+            raise UpdateFailed(str(err)) from err

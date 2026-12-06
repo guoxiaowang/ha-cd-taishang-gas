@@ -62,6 +62,7 @@ class TaishangGasApi:
         password: str,
         cons_no: str,
         domain_id: int,
+        token_saver: Any = None,
     ) -> None:
         self._session = session
         self._mobile = str(mobile).strip()
@@ -70,6 +71,12 @@ class TaishangGasApi:
         self._domain_id = str(domain_id)
         self._token = ""
         self._expiry = 0.0
+        self._token_saver = token_saver
+
+    def set_token(self, token: str, expiry: float) -> None:
+        """恢复已保存的 token，避免重启后重复登录。"""
+        self._token = token or ""
+        self._expiry = float(expiry or 0)
 
     def _headers(self) -> dict[str, str]:
         return {
@@ -140,7 +147,10 @@ class TaishangGasApi:
             raise ApiError(f"登录返回格式异常：{raw[:160]}") from err
 
         if not data.get("success") or not isinstance(data.get("obj"), dict):
-            raise AuthFailed(f"登录失败：{data.get('msg', '未知错误')}")
+            msg = str(data.get("msg", "未知错误"))
+            if "异常" in msg:
+                msg += "（可能是登录过于频繁被风控，请稍后再试或在微信里确认账号状态）"
+            raise AuthFailed(f"登录失败：{msg}")
 
         token = data["obj"].get("token")
         if not token:
@@ -148,6 +158,8 @@ class TaishangGasApi:
 
         self._token = token
         self._expiry = _token_expiry(token)
+        if self._token_saver is not None:
+            await self._token_saver(token, self._expiry)
         _LOGGER.debug("登录成功，token 有效期至 %s", self._expiry)
 
     async def async_ensure_login(self) -> None:

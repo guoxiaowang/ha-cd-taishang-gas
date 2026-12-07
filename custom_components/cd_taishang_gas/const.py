@@ -53,6 +53,7 @@ SENSOR_TYPES: dict[str, dict] = {
     "last_mr_num": {
         "name": "上次抄表底数",
         "unit": "m³",
+        "device_class": "gas",
         "state_class": "total_increasing",
         "icon": "mdi:gauge",
     },
